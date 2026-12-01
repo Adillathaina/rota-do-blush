@@ -75,7 +75,7 @@ def confirmacao(agendamento_id):
              f"{data_extenso(ag.data)}, às {ag.horario:%H:%M}\n{local}\n{link_mapa}")
     if ag.forma_pagamento == "Pix":
         texto += f"\n\nPagamento por Pix: R$ {ag.servico.preco:.2f}".replace(".", ",")
-        texto += f"\nChave Pix (CNPJ): {CNPJ_EMPRESA}\n(Chave fictícia de trabalho acadêmico: não transfira.)"
+        texto += f"\nChave Pix (CNPJ): {CNPJ_EMPRESA} (demonstração, não pagar)"
     whatsapp = f"https://wa.me/55{cliente.telefone}?text={quote(texto)}"
     return render_template("confirmacao.html", ag=ag, local=local, whatsapp=whatsapp, mapa=mapa,
                            pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão")
