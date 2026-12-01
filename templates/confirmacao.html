@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icones.html" import icone %}
+{% block titulo %}Agendamento confirmado{% endblock %}
+{% block barra %}{% endblock %}
+
+{% block conteudo %}
+<header class="sucesso">
+  <span class="sucesso__icone">{{ icone("check", 36) }}</span>
+  <h1 class="titulo">Agendamento Confirmado!</h1>
+  <p class="subtitulo">Sua maquiadora vai até você no horário combinado.</p>
+</header>
+
+<dl class="resumo">
+  <div><dt>Serviço</dt><dd>{{ ag.servico.nome }}</dd></div>
+  <div><dt>Data</dt><dd>{{ ag.data|data_extenso }}</dd></div>
+  <div><dt>Horário</dt><dd>{{ ag.horario.strftime("%H:%M") }}</dd></div>
+  <div><dt>Local</dt><dd>{{ local }}</dd></div>
+  <div><dt>Pagamento</dt><dd>{{ pagamento }} · R$ {{ ag.servico.preco|int }}</dd></div>
+</dl>
+
+<section class="resumo">
+  <strong>{{ icone("whatsapp") }} Confirmação no WhatsApp</strong>
+  <p>{{ ag.data|data_extenso }}, às {{ ag.horario.strftime("%H:%M") }}<br>{{ local }}</p>
+  <p>Rota do Blush: (63) 99999-0000</p>
+  <iframe class="mapa" src="{{ mapa }}&amp;z=16&amp;hl=pt-BR&amp;output=embed" title="Mapa do local do atendimento"
+          loading="lazy" referrerpolicy="no-referrer"></iframe>
+  <p class="campo__ajuda">Confira o pino. Vale o endereço escrito acima.</p>
+  <a class="botao" href="{{ whatsapp }}" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+</section>
+
+<div class="rodape-fixo">
+  <a class="botao botao--nude" href="{{ url_for('paginas.home') }}">Voltar para o Início</a>
+</div>
+{% endblock %}

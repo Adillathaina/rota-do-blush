@@ -26,6 +26,14 @@
   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>
   {%- elif nome == "check" %}
   <path d="M20 6 9 17l-5-5"/>
+    {%- elif nome == "pino" %}
+  <path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>
+  {%- elif nome == "whatsapp" %}
+  <path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 8c0 4 3 7 7 7v-2l-2-1-1 1c-1 0-2-1-2-2l1-1-1-2z"/>
+  {%- elif nome == "pix" %}
+  <path d="M12 3l9 9-9 9-9-9z"/>
+  {%- elif nome == "cartao" %}
+  <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
   {%- endif %}
 </svg>
 {%- endmacro %}

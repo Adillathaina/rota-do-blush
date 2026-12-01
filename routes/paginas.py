@@ -1,7 +1,10 @@
-from flask import Blueprint, render_template
+from datetime import datetime, timedelta
+from urllib.parse import quote
 
-from models import Categoria, Servico, db
-from regras import endereco_principal
+from flask import Blueprint, abort, render_template
+
+from models import Agendamento, Categoria, Servico, db
+from regras import DIAS_DE_ANTECEDENCIA, agora, endereco_principal
 from routes.auth import cliente_logada, login_obrigatorio
 from routes.servicos import media_avaliacoes
 
@@ -31,8 +34,10 @@ def agendamento(servico_id):
     servico = db.get_or_404(Servico, servico_id)
     cliente = cliente_logada()
     endereco = endereco_principal(cliente.id) if cliente else None
-    return render_template("agendamento.html", servico=servico, endereco=endereco)
-
+    hoje = agora().date()
+    limite = hoje + timedelta(days=DIAS_DE_ANTECEDENCIA)
+    return render_template("agendamento.html", servico=servico, endereco=endereco,
+                           hoje=hoje.isoformat(), limite=limite.isoformat())
 @bp.app_template_filter("duracao")
 def formatar_duracao(minutos):
     horas, resto = divmod(minutos, 60)
@@ -41,3 +46,48 @@ def formatar_duracao(minutos):
     if resto == 0:
         return f"{horas}h"
     return f"{horas}h{resto:02d}"
+
+
+CNPJ_EMPRESA = "00.000.000/0001-00"  # fictício e inválido de propósito
+DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+         "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+@bp.app_template_filter("data_extenso")
+def data_extenso(dia):
+    return f"{DIAS[dia.weekday()]}, {dia.day} de {MESES[dia.month - 1]}"
+
+
+@bp.get("/confirmacao/<int:agendamento_id>")
+@login_obrigatorio
+def confirmacao(agendamento_id):
+    cliente = cliente_logada()
+    ag = Agendamento.query.filter_by(id=agendamento_id, cliente_id=cliente.id).first()
+    if ag is None:
+        abort(404)
+    end = ag.endereco
+    local = f"{end.rua}, {end.numero} · {end.bairro}, {end.cidade}"
+    busca = quote(f"{end.rua}, {end.numero}, {end.bairro}, {end.cidade} - TO, {end.cep or ''}")
+    link_mapa = "https://www.google.com/maps/search/?api=1&query=" + busca
+    mapa = "https://www.google.com/maps?q=" + busca
+    texto = (f"Rota do Blush: {ag.servico.nome} confirmada!\n"
+             f"{data_extenso(ag.data)}, às {ag.horario:%H:%M}\n{local}\n{link_mapa}")
+    if ag.forma_pagamento == "Pix":
+        texto += f"\n\nPagamento por Pix: R$ {ag.servico.preco:.2f}".replace(".", ",")
+        texto += f"\nChave Pix (CNPJ): {CNPJ_EMPRESA}\n(Chave fictícia de trabalho acadêmico: não transfira.)"
+    whatsapp = f"https://wa.me/55{cliente.telefone}?text={quote(texto)}"
+    return render_template("confirmacao.html", ag=ag, local=local, whatsapp=whatsapp, mapa=mapa,
+                           pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão")
+
+
+@bp.get("/meus-agendamentos")
+@login_obrigatorio
+def meus_agendamentos():
+    lista = (Agendamento.query.filter_by(cliente_id=cliente_logada().id)
+             .order_by(Agendamento.data, Agendamento.horario).all())
+    momento = agora()
+    proximos = [ag for ag in lista if datetime.combine(ag.data, ag.horario) > momento]
+    anteriores = [ag for ag in reversed(lista) if ag not in proximos]
+    return render_template("meus_agendamentos.html", aba="agendamentos",
+                           proximos=proximos, anteriores=anteriores)

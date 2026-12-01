@@ -177,3 +177,51 @@ a { color: inherit; text-decoration: none; }
   background: var(--branco); border-top: 1px solid var(--borda);
 }
 a.botao { display: block; text-align: center; text-decoration: none; }
+/* Agendamento */
+.bloco { margin-bottom: 28px; }
+.endereco { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--raio); background: var(--bege); }
+.endereco span { flex: 1; min-width: 0; font-size: .9rem; }
+.endereco svg { flex-shrink: 0; }
+.endereco__editar { padding: 12px 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.pagamentos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pagamento { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 2px solid var(--borda); border-radius: var(--raio); font-weight: 600; cursor: pointer; }
+.pagamento input { position: absolute; opacity: 0; }
+.pagamento:has(input:checked) { border-color: var(--preto); background: var(--bege); }
+.pagamento:focus-within { outline: 2px solid var(--preto); outline-offset: 2px; }
+.aviso-zap { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--cinza); font-size: .85rem; }
+.aviso-zap svg { flex-shrink: 0; }
+
+.cal__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cal__topo button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bege); color: inherit; font: inherit; font-size: 1.3rem; cursor: pointer; }
+.cal__topo button:disabled { opacity: .3; cursor: not-allowed; }
+.cal__grade { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; }
+.cal__semana { padding: 8px 0; color: var(--cinza); font-size: .8rem; font-weight: 600; }
+.cal__dia { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cal__dia:disabled { color: var(--cinza-claro); opacity: .5; cursor: not-allowed; }
+.cal__dia[aria-pressed="true"] { background: var(--preto); color: var(--branco); font-weight: 700; }
+
+.horarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.horarios .subtitulo { grid-column: 1 / -1; margin: 0; }
+.horario { min-height: 48px; border: 0; border-radius: 12px; background: var(--bege); color: inherit; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.horario:disabled { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+.horario[aria-pressed="true"] { background: var(--preto); color: var(--branco); }
+
+[hidden] { display: none !important; }
+.botao--nude { background: var(--nude); color: var(--preto); }
+
+/* Confirmação */
+.sucesso { margin: 16px 0 24px; text-align: center; }
+.sucesso__icone { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; background: var(--preto); color: var(--branco); }
+.resumo { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; padding: 18px; border-radius: var(--raio); background: var(--bege); font-size: .9rem; }
+dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
+.resumo dt { color: var(--cinza); }
+.resumo dd { font-weight: 600; text-align: right; }
+.resumo strong { display: flex; align-items: center; gap: 10px; }
+
+.mapa { width: 100%; height: 220px; border: 0; border-radius: 12px; }
+
+.agenda__topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.agenda__status { padding: 4px 12px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.agenda__status--confirmado { background: #FFE08A; color: #5C4300; }
+.agenda__status--remarcado { background: #CFE3FA; color: #164A7B; }
+.agenda__status--realizado { background: #CDEBD3; color: #17592B; }

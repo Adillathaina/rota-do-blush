@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Meus Agendamentos{% endblock %}
+
+{% macro cartao(ag, status) %}
+<article class="resumo">
+  <div class="agenda__topo">
+    <h3>{{ ag.servico.nome }}</h3>
+    <span class="agenda__status agenda__status--{{ status|lower }}">{{ status }}</span>
+  </div>
+  <p>{{ ag.data|data_extenso }}, às {{ ag.horario.strftime("%H:%M") }}</p>
+  <p>{{ ag.endereco.rua }}, {{ ag.endereco.numero }} · {{ ag.endereco.bairro }}, {{ ag.endereco.cidade }}</p>
+  <p>{{ "Pix" if ag.forma_pagamento == "Pix" else "Cartão" }} · R$ {{ ag.servico.preco|int }}</p>
+</article>
+{% endmacro %}
+
+{% block conteudo %}
+<header class="cabecalho"><h1 class="titulo">Meus Agendamentos</h1></header>
+
+<h2 class="secao__titulo">Próximos</h2>
+{% for ag in proximos %}
+{{ cartao(ag, "Remarcado" if ag.status == "remarcado" else "Confirmado") }}
+{% else %}
+<p class="vazio">Você não tem próximos agendamentos.</p>
+{% endfor %}
+
+{% if anteriores %}
+<h2 class="secao__titulo">Anteriores</h2>
+{% for ag in anteriores %}{{ cartao(ag, "Realizado") }}{% endfor %}
+{% endif %}
+{% endblock %}

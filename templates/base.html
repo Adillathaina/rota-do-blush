@@ -46,7 +46,7 @@ href="{{ url_for('paginas.home') }}">
       
 <a class="barra__item {% if aba == 'agendamentos' %}barra__item--ativo{% endif %}"
          
-href="#">
+href="{{ url_for('paginas.meus_agendamentos') }}">
         
 {{ icone("calendario") }}
         

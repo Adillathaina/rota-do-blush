@@ -1,11 +1,92 @@
 {% extends "base.html" %}
+{% from "icones.html" import icone %}
 {% block titulo %}Agendar {{ servico.nome }}{% endblock %}
 {% block barra %}{% endblock %}
 
 {% block conteudo %}
-<h1 class="titulo">Agendar {{ servico.nome }}</h1>
-<p class="subtitulo">
-  {% if endereco %}{{ endereco.rua }}, {{ endereco.numero }} · {{ endereco.bairro }}, {{ endereco.cidade }}
-  {% else %}Nenhum endereço cadastrado{% endif %}
-</p>
+<div id="agendamento" data-servico="{{ servico.id }}" data-hoje="{{ hoje }}" data-limite="{{ limite }}"
+     data-endereco="{{ 'sim' if endereco else '' }}">
+  <header class="cabecalho">
+    <a class="voltar" aria-label="Voltar"
+       href="{{ url_for('paginas.detalhes', servico_id=servico.id) }}">{{ icone("voltar") }}</a>
+    <h1 class="titulo">Agendar {{ servico.nome }}</h1>
+  </header>
+
+  <section class="bloco">
+    <h2 class="secao__titulo">Data</h2>
+    <div id="calendario"></div>
+  </section>
+
+  <section class="bloco">
+    <h2 class="secao__titulo">Horário disponível</h2>
+    <div id="horarios" class="horarios" aria-live="polite">
+      <p class="subtitulo">Escolha uma data para ver os horários.</p>
+    </div>
+  </section>
+
+  {% if cliente %}
+  <section class="bloco">
+    <h2 class="secao__titulo">Endereço do atendimento</h2>
+    <div class="endereco">
+      {{ icone("pino") }}
+      <span id="endereco-texto">
+        {% if endereco %}{{ endereco.rua }}, {{ endereco.numero }} · {{ endereco.bairro }}, {{ endereco.cidade }}
+        {% else %}Nenhum endereço cadastrado{% endif %}
+      </span>
+      <button type="button" id="editar-endereco" class="endereco__editar">Editar</button>
+    </div>
+    <form class="formulario" id="form-endereco" hidden>
+      <label class="campo"><span>CEP</span>
+        <input type="text" name="cep" id="cep" value="{{ (endereco.cep or '') if endereco else '' }}" placeholder="77800-000"
+               inputmode="numeric" maxlength="9" autocomplete="postal-code" required>
+        <small class="campo__ajuda" id="cep-status" aria-live="polite">Atendemos Araguaína e região (TO).</small>
+      </label>
+      <label class="campo"><span>Rua</span>
+        <input type="text" name="rua" id="rua" value="{{ (endereco.rua or '') if endereco else '' }}" maxlength="150" required></label>
+      <div class="campos-lado">
+        <label class="campo"><span>Número</span>
+          <input type="text" name="numero" id="numero" value="{{ (endereco.numero or '') if endereco else '' }}" maxlength="10" required></label>
+        <label class="campo"><span>Bairro</span>
+          <input type="text" name="bairro" id="bairro" value="{{ (endereco.bairro or '') if endereco else '' }}" maxlength="100" required></label>
+      </div>
+      <label class="campo"><span>Cidade</span>
+        <input type="text" name="cidade" id="cidade" value="{{ (endereco.cidade or '') if endereco else '' }}" maxlength="100" required></label>
+      <p class="aviso aviso--erro" id="erro-endereco" role="alert" hidden></p>
+      <button class="botao" type="submit">Salvar endereço</button>
+      <button class="botao botao--nude" type="button" id="cancelar-endereco">Cancelar</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="bloco">
+    <h2 class="secao__titulo">Pagamento</h2>
+    <div class="pagamentos">
+      <label class="pagamento">
+        <input type="radio" name="pagamento" value="Pix">
+        {{ icone("pix") }} <span>Pix</span>
+      </label>
+      <label class="pagamento">
+        <input type="radio" name="pagamento" value="Cartao">
+        {{ icone("cartao") }} <span>Cartão</span>
+      </label>
+    </div>
+  </section>
+
+  <p class="aviso-zap">{{ icone("whatsapp") }}
+    <span>A confirmação e a localização serão enviadas ao seu WhatsApp.</span></p>
+
+  <div class="rodape-fixo">
+    <p class="aviso aviso--erro" id="erro" role="alert" hidden></p>
+    {% if cliente %}
+    <button class="botao" id="confirmar" type="button" disabled>Confirmar Agendamento</button>
+    {% else %}
+    <a class="botao" href="{{ url_for('auth.cadastro', proxima=request.path) }}">Criar conta para agendar</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if cliente %}<script src="{{ url_for('static', filename='js/cep.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='js/agendamento.js') }}"></script>
 {% endblock %}
