@@ -8,7 +8,7 @@ let idEscolhido = null;
 function mostrarToast(texto) {
   toast.textContent = texto;
   toast.hidden = false;
-  setTimeout(() => { toast.hidden = true; }, 3500);
+  setTimeout(() => { toast.hidden = true; }, 3000);
 }
 
 document.querySelectorAll("[data-cancelar]").forEach((botao) => {

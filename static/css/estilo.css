@@ -172,27 +172,36 @@ a { color: inherit; text-decoration: none; }
 
 /* Aviso de sucesso temporário: desce, mostra o tempo na borda de baixo e some.
    Os erros não somem sozinhos, porque a cliente precisa ler e corrigir. */
+/* Flutua no topo, por cima da página, com efeito de vidro fosco */
 .aviso--temporario {
-  position: relative; overflow: hidden; max-height: 200px;
-  animation: aviso-descer .4s ease-out, aviso-sumir .4s ease-in 5s forwards;
+  position: fixed; top: 12px; left: 50%; z-index: 10;
+  width: calc(100% - 32px); max-width: 398px; margin: 0; overflow: hidden;
+  align-items: center; padding: 10px 14px;
+  font-size: .8rem; font-weight: 500;
+  background: rgba(205, 235, 211, .65);              /* verde de sucesso, transparente */
+  -webkit-backdrop-filter: blur(14px) saturate(160%); /* o "vidro": desfoca o que está atrás */
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, .08);
+  transform: translateX(-50%);
+  animation: aviso-descer .35s ease-out, aviso-sumir .35s ease-in 3s forwards;
 }
+.aviso--temporario::before { width: 18px; height: 18px; font-size: .65rem; }
 .aviso__tempo {
-  position: absolute; left: 0; bottom: 0; width: 100%; height: 4px;
-  background: var(--sucesso); transform-origin: left;
-  animation: aviso-tempo 5s linear forwards;
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 3px;
+  background: var(--sucesso); opacity: .5; transform-origin: left;
+  animation: aviso-tempo 3s linear forwards;
 }
 /* Com o dedo ou o mouse em cima, o tempo pausa para dar tempo de ler */
 .aviso--temporario:hover,
 .aviso--temporario:hover .aviso__tempo { animation-play-state: paused; }
 
-@keyframes aviso-descer { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes aviso-descer { from { transform: translate(-50%, -150%); opacity: 0; } }
 @keyframes aviso-tempo { to { transform: scaleX(0); } }
-@keyframes aviso-sumir {
-  to { transform: translateY(-120%); opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; }
-}
+@keyframes aviso-sumir { to { transform: translate(-50%, -150%); opacity: 0; visibility: hidden; } }
 /* Quem pediu ao celular menos movimento não vê a descida, só o tempo */
 @media (prefers-reduced-motion: reduce) {
-  .aviso--temporario { animation: aviso-sumir .01s 5s forwards; }
+  .aviso--temporario { animation: aviso-sumir .01s 3s forwards; }
 }
 
 /* avatar */
@@ -287,9 +296,14 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 /* Toast (mensagem rápida) */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--altura-barra) + 16px); transform: translateX(-50%);
-  width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 999px;
-  background: var(--sucesso); color: var(--branco); font-size: .9rem; text-align: center;
-  box-shadow: 0 4px 16px rgba(17, 17, 17, .2);
+  width: max-content; max-width: calc(100% - 40px); padding: 10px 16px; border-radius: 999px;
+  /* mesmo vidro verde do aviso de sucesso */
+  background: rgba(205, 235, 211, .65); color: var(--sucesso);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .6);
+  font-size: .8rem; font-weight: 500; text-align: center;
+  box-shadow: 0 8px 24px rgba(17, 17, 17, .08);
 }
 /* O toast só aparece quando algo deu certo, então leva o mesmo ✓ dos avisos de sucesso */
 .toast::before { content: "✓  "; font-weight: 700; }
