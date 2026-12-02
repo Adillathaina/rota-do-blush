@@ -21,8 +21,10 @@ alt="Rota do Blush - Maquiagem Home Care">
 {{ icone("busca", 20) }}
   
 <input type="search" name="q" maxlength="60" placeholder="Buscar serviços de maquiagem"
-         
-aria-label="Buscar serviços de maquiagem">
+
+aria-label="Buscar serviços de maquiagem" autocomplete="off"
+         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes">
+  <ul class="sugestoes" id="sugestoes" role="listbox" aria-label="Sugestões de serviços" hidden></ul>
 </form>
 <h2 class="secao__titulo">Categorias</h2>
 <div class="categorias">
@@ -45,4 +47,7 @@ aria-label="Buscar serviços de maquiagem">
   
 <span>Atendimento em Araguaína e região</span>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/busca.js') }}"></script>
 {% endblock %}

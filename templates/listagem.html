@@ -23,7 +23,9 @@
 <form class="busca busca--resultado" action="{{ url_for('paginas.busca') }}" role="search">
   {{ icone("busca", 20) }}
   <input type="search" name="q" value="{{ busca }}" placeholder="Buscar serviços de maquiagem"
-         aria-label="Buscar serviços de maquiagem" maxlength="60">
+         aria-label="Buscar serviços de maquiagem" maxlength="60" autocomplete="off"
+         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes">
+  <ul class="sugestoes" id="sugestoes" role="listbox" aria-label="Sugestões de serviços" hidden></ul>
 </form>
 {% endif %}
 <div class="lista">
@@ -57,4 +59,7 @@ alt="Foto ilustrativa da {{ servico.nome }}">
 {% endfor %}
 </div>
 <p class="legenda">Imagens ilustrativas geradas por IA.</p>
+{% endblock %}
+{% block scripts %}
+{% if busca %}<script src="{{ url_for('static', filename='js/busca.js') }}"></script>{% endif %}
 {% endblock %}
