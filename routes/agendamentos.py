@@ -142,3 +142,17 @@ def remarcar(agendamento_id):
         db.session.rollback()
         return jsonify(erro="Esse horário acabou de ser ocupado. Escolha outro."), 409
     return jsonify(agendamento_json(ag))
+
+
+@bp.delete("/agendamentos/<int:agendamento_id>")
+@login_obrigatorio
+def cancelar(agendamento_id):
+    cliente = cliente_logada()
+    ag = Agendamento.query.filter_by(id=agendamento_id, cliente_id=cliente.id).first()
+    if ag is None:
+        return jsonify(erro="Agendamento não encontrado."), 404
+    if datetime.combine(ag.data, ag.horario) <= agora():
+        return jsonify(erro="Esse atendimento já passou e não pode ser cancelado."), 400
+    db.session.delete(ag)
+    db.session.commit()
+    return jsonify(mensagem="Agendamento cancelado. O horário ficou livre de novo.")

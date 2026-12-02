@@ -13,6 +13,8 @@
   {% if proximo %}
   <div class="agenda__acoes">
     <a class="botao botao--pequeno" href="{{ url_for('paginas.remarcar', agendamento_id=ag.id) }}">Remarcar</a>
+    <button type="button" class="botao botao--pequeno botao--perigo" data-cancelar="{{ ag.id }}"
+            data-resumo="{{ ag.servico.nome }} · {{ ag.data|data_extenso }}, às {{ ag.horario.strftime('%H:%M') }}">Cancelar</button>
   </div>
   {% endif %}
 </article>
@@ -22,14 +24,31 @@
 <header class="cabecalho"><h1 class="titulo">Meus Agendamentos</h1></header>
 
 <h2 class="secao__titulo">Próximos</h2>
+<div id="proximos">
 {% for ag in proximos %}
 {{ cartao(ag, "Remarcado" if ag.status == "remarcado" else "Confirmado", True) }}
-{% else %}
-<p class="vazio">Você não tem próximos agendamentos.</p>
 {% endfor %}
+<p class="vazio" id="sem-proximos" {% if proximos %}hidden{% endif %}>Você não tem próximos agendamentos.</p>
+</div>
 
 {% if anteriores %}
 <h2 class="secao__titulo">Anteriores</h2>
 {% for ag in anteriores %}{{ cartao(ag, "Realizado") }}{% endfor %}
 {% endif %}
+
+<dialog class="dialogo" id="dialogo-cancelar" aria-labelledby="dialogo-titulo">
+  <h2 class="secao__titulo" id="dialogo-titulo">Cancelar agendamento?</h2>
+  <p id="dialogo-resumo"></p>
+  <p class="subtitulo">O horário fica livre para outra cliente. Essa ação não pode ser desfeita.</p>
+  <p class="aviso aviso--erro" id="dialogo-erro" role="alert" hidden></p>
+  <div class="dialogo__botoes">
+    <button type="button" class="botao botao--nude" id="dialogo-voltar">Voltar</button>
+    <button type="button" class="botao botao--vermelho" id="dialogo-confirmar">Sim, cancelar</button>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/meus_agendamentos.js') }}"></script>
 {% endblock %}
