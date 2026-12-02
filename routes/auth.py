@@ -83,7 +83,8 @@ def cadastro():
     session.clear()
     session["cliente_id"] = cliente.id
     flash("Conta criada! Bem-vinda à Rota do Blush.", "sucesso")
-    return redirect(destino_seguro(proxima))
+    # Conta nova sempre começa pela tela inicial (Tela 1), com as boas-vindas
+    return redirect(url_for("paginas.home"))
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
