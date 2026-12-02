@@ -225,3 +225,6 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 .agenda__status--confirmado { background: #FFE08A; color: #5C4300; }
 .agenda__status--remarcado { background: #CFE3FA; color: #164A7B; }
 .agenda__status--realizado { background: #CDEBD3; color: #17592B; }
+
+.agenda__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.botao--pequeno { padding: 12px; font-size: .9rem; }

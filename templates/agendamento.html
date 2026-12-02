@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 {% from "icones.html" import icone %}
-{% block titulo %}Agendar {{ servico.nome }}{% endblock %}
+{% block titulo %}{{ "Remarcar" if remarcar else "Agendar" }} {{ servico.nome }}{% endblock %}
 {% block barra %}{% endblock %}
 
 {% block conteudo %}
 <div id="agendamento" data-servico="{{ servico.id }}" data-hoje="{{ hoje }}" data-limite="{{ limite }}"
-     data-endereco="{{ 'sim' if endereco else '' }}">
+     data-endereco="{{ 'sim' if endereco else '' }}"
+     {% if remarcar %}data-remarcar="{{ remarcar.id }}" data-data="{{ remarcar.data.isoformat() }}"
+     data-horario="{{ remarcar.horario.strftime('%H:%M') }}" data-pagamento="{{ remarcar.forma_pagamento }}"{% endif %}>
   <header class="cabecalho">
     <a class="voltar" aria-label="Voltar"
-       href="{{ url_for('paginas.detalhes', servico_id=servico.id) }}">{{ icone("voltar") }}</a>
-    <h1 class="titulo">Agendar {{ servico.nome }}</h1>
+       href="{{ url_for('paginas.meus_agendamentos') if remarcar else url_for('paginas.detalhes', servico_id=servico.id) }}">{{ icone("voltar") }}</a>
+    <h1 class="titulo">{{ "Remarcar" if remarcar else "Agendar" }} {{ servico.nome }}</h1>
   </header>
 
   <section class="bloco">
@@ -33,8 +35,11 @@
         {% if endereco %}{{ endereco.rua }}, {{ endereco.numero }} · {{ endereco.bairro }}, {{ endereco.cidade }}
         {% else %}Nenhum endereço cadastrado{% endif %}
       </span>
+      {% if not remarcar %}
       <button type="button" id="editar-endereco" class="endereco__editar">Editar</button>
+      {% endif %}
     </div>
+    {% if not remarcar %}
     <form class="formulario" id="form-endereco" hidden>
       <label class="campo"><span>CEP</span>
         <input type="text" name="cep" id="cep" value="{{ (endereco.cep or '') if endereco else '' }}" placeholder="77800-000"
@@ -55,6 +60,9 @@
       <button class="botao" type="submit">Salvar endereço</button>
       <button class="botao botao--nude" type="button" id="cancelar-endereco">Cancelar</button>
     </form>
+    {% else %}
+    <p class="campo__ajuda">Para mudar o endereço, cancele e faça um novo agendamento.</p>
+    {% endif %}
   </section>
   {% endif %}
 
@@ -78,7 +86,7 @@
   <div class="rodape-fixo">
     <p class="aviso aviso--erro" id="erro" role="alert" hidden></p>
     {% if cliente %}
-    <button class="botao" id="confirmar" type="button" disabled>Confirmar Agendamento</button>
+    <button class="botao" id="confirmar" type="button" disabled>{{ "Salvar alterações" if remarcar else "Confirmar Agendamento" }}</button>
     {% else %}
     <a class="botao" href="{{ url_for('auth.cadastro', proxima=request.path) }}">Criar conta para agendar</a>
     {% endif %}
@@ -87,6 +95,6 @@
 {% endblock %}
 
 {% block scripts %}
-{% if cliente %}<script src="{{ url_for('static', filename='js/cep.js') }}"></script>{% endif %}
+{% if cliente and not remarcar %}<script src="{{ url_for('static', filename='js/cep.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/agendamento.js') }}"></script>
 {% endblock %}

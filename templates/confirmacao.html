@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "icones.html" import icone %}
-{% block titulo %}Agendamento confirmado{% endblock %}
+{% block titulo %}Agendamento {{ "remarcado" if remarcado else "confirmado" }}{% endblock %}
 {% block barra %}{% endblock %}
 
 {% block conteudo %}
 <header class="sucesso">
   <span class="sucesso__icone">{{ icone("check", 36) }}</span>
-  <h1 class="titulo">Agendamento Confirmado!</h1>
+  <h1 class="titulo">Agendamento {{ "Remarcado" if remarcado else "Confirmado" }}!</h1>
   <p class="subtitulo">Sua maquiadora vai até você no horário combinado.</p>
 </header>
 

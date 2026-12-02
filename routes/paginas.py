@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, request
 
 from models import Agendamento, Categoria, Servico, db
 from regras import DIAS_DE_ANTECEDENCIA, agora, endereco_principal
@@ -38,6 +38,20 @@ def agendamento(servico_id):
     limite = hoje + timedelta(days=DIAS_DE_ANTECEDENCIA)
     return render_template("agendamento.html", servico=servico, endereco=endereco,
                            hoje=hoje.isoformat(), limite=limite.isoformat())
+
+
+@bp.get("/remarcar/<int:agendamento_id>")
+@login_obrigatorio
+def remarcar(agendamento_id):
+    ag = Agendamento.query.filter_by(id=agendamento_id, cliente_id=cliente_logada().id).first()
+    if ag is None or datetime.combine(ag.data, ag.horario) <= agora():
+        abort(404)
+    hoje = agora().date()
+    limite = hoje + timedelta(days=DIAS_DE_ANTECEDENCIA)
+    return render_template("agendamento.html", servico=ag.servico, endereco=ag.endereco,
+                           hoje=hoje.isoformat(), limite=limite.isoformat(), remarcar=ag)
+
+
 @bp.app_template_filter("duracao")
 def formatar_duracao(minutos):
     horas, resto = divmod(minutos, 60)
@@ -71,14 +85,16 @@ def confirmacao(agendamento_id):
     busca = quote(f"{end.rua}, {end.numero}, {end.bairro}, {end.cidade} - TO, {end.cep or ''}")
     link_mapa = "https://www.google.com/maps/search/?api=1&query=" + busca
     mapa = "https://www.google.com/maps?q=" + busca
-    texto = (f"Rota do Blush: {ag.servico.nome} confirmada!\n"
+    situacao = "remarcada" if ag.status == "remarcado" else "confirmada"
+    texto = (f"Rota do Blush: {ag.servico.nome} {situacao}!\n"
              f"{data_extenso(ag.data)}, às {ag.horario:%H:%M}\n{local}\n{link_mapa}")
     if ag.forma_pagamento == "Pix":
         texto += f"\n\nPagamento por Pix: R$ {ag.servico.preco:.2f}".replace(".", ",")
         texto += f"\nChave Pix (CNPJ): {CNPJ_EMPRESA} (demonstração, não pagar)"
     whatsapp = f"https://wa.me/55{cliente.telefone}?text={quote(texto)}"
     return render_template("confirmacao.html", ag=ag, local=local, whatsapp=whatsapp, mapa=mapa,
-                           pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão")
+                           pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão",
+                           remarcado=request.args.get("remarcado") == "1")
 
 
 @bp.get("/meus-agendamentos")

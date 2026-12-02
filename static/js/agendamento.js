@@ -3,8 +3,13 @@ const { hoje, limite } = tela.dataset;
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
                "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
-const escolha = { data: null, horario: null, pagamento: null };
-let [ano, mes] = hoje.split("-").map(Number);
+const remarcarId = tela.dataset.remarcar;
+const escolha = {
+  data: tela.dataset.data || null,
+  horario: tela.dataset.horario || null,
+  pagamento: tela.dataset.pagamento || null,
+};
+let [ano, mes] = (escolha.data || hoje).split("-").map(Number);
 
 function textoData(dia) {
   return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
@@ -44,14 +49,19 @@ async function carregarHorarios() {
   const data = escolha.data;
   avisoHorarios("Carregando horários…");
   try {
-    const resposta = await fetch(`/api/horarios?data=${data}`);
+    const ignorar = remarcarId ? `&ignorar=${remarcarId}` : "";
+    const resposta = await fetch(`/api/horarios?data=${data}${ignorar}`);
     if (!resposta.ok) throw new Error("Erro na API");
     const lista = await resposta.json();
     if (data !== escolha.data) return;
 
+    const livre = lista.some((h) => h.horario === escolha.horario && h.disponivel);
+    if (!livre) escolha.horario = null;
+    atualizarBotao();
+
     areaHorarios.innerHTML = lista.map((h) =>
       `<button type="button" class="horario" data-horario="${h.horario}"
-        aria-pressed="false" ${h.disponivel ? "" : "disabled"}>${h.horario}</button>`).join("");
+        aria-pressed="${h.horario === escolha.horario}" ${h.disponivel ? "" : "disabled"}>${h.horario}</button>`).join("");
     if (!lista.some((h) => h.disponivel)) {
       areaHorarios.insertAdjacentHTML("beforeend",
         '<p class="subtitulo">Nenhum horário livre neste dia. Escolha outra data.</p>');
@@ -89,12 +99,14 @@ document.getElementById("calendario").addEventListener("click", (evento) => {
 
 const confirmar = document.getElementById("confirmar");
 const erro = document.getElementById("erro");
+const textoBotao = confirmar ? confirmar.textContent : "";
 let enviando = false;
 
 function atualizarBotao() {
   if (!confirmar) return;
+  const form = document.getElementById("form-endereco");
   const completo = escolha.data && escolha.horario && escolha.pagamento
-    && tela.dataset.endereco && document.getElementById("form-endereco").hidden;
+    && tela.dataset.endereco && (!form || form.hidden);
   confirmar.disabled = enviando || !completo;
   erro.hidden = true;
 }
@@ -105,7 +117,7 @@ function mostrarErro(texto) {
 }
 
 document.querySelectorAll('input[name="pagamento"]').forEach((opcao) => {
-  opcao.checked = false;
+  opcao.checked = opcao.value === escolha.pagamento;
   opcao.addEventListener("change", () => {
     escolha.pagamento = opcao.value;
     atualizarBotao();
@@ -115,11 +127,11 @@ document.querySelectorAll('input[name="pagamento"]').forEach((opcao) => {
 async function enviarAgendamento() {
   enviando = true;
   atualizarBotao();
-  confirmar.textContent = "Confirmando…";
+  confirmar.textContent = remarcarId ? "Salvando…" : "Confirmando…";
   let mensagem = "";
   try {
-    const resposta = await fetch("/api/agendamentos", {
-      method: "POST",
+    const resposta = await fetch(remarcarId ? `/api/agendamentos/${remarcarId}` : "/api/agendamentos", {
+      method: remarcarId ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         servico_id: Number(tela.dataset.servico),
@@ -130,7 +142,7 @@ async function enviarAgendamento() {
     });
     const dados = await resposta.json();
     if (resposta.ok) {
-      location.href = `/confirmacao/${dados.id}`;
+      location.href = `/confirmacao/${dados.id}${remarcarId ? "?remarcado=1" : ""}`;
       return;
     }
     if (resposta.status === 401) {
@@ -146,7 +158,7 @@ async function enviarAgendamento() {
     mensagem = "Sem resposta do servidor. Confira em Meus Agendamentos antes de tentar de novo.";
   }
   enviando = false;
-  confirmar.textContent = "Confirmar Agendamento";
+  confirmar.textContent = textoBotao;
   atualizarBotao();
   mostrarErro(mensagem);
 }
@@ -207,3 +219,4 @@ if (formEndereco) {
 }
 
 desenharCalendario();
+if (escolha.data) carregarHorarios();
