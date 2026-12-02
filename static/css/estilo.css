@@ -170,6 +170,31 @@ a { color: inherit; text-decoration: none; }
 .aviso--sucesso { background: var(--sucesso-fundo); color: var(--sucesso); }
 .aviso--sucesso::before { content: "✓"; background: var(--sucesso); }
 
+/* Aviso de sucesso temporário: desce, mostra o tempo na borda de baixo e some.
+   Os erros não somem sozinhos, porque a cliente precisa ler e corrigir. */
+.aviso--temporario {
+  position: relative; overflow: hidden; max-height: 200px;
+  animation: aviso-descer .4s ease-out, aviso-sumir .4s ease-in 5s forwards;
+}
+.aviso__tempo {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 4px;
+  background: var(--sucesso); transform-origin: left;
+  animation: aviso-tempo 5s linear forwards;
+}
+/* Com o dedo ou o mouse em cima, o tempo pausa para dar tempo de ler */
+.aviso--temporario:hover,
+.aviso--temporario:hover .aviso__tempo { animation-play-state: paused; }
+
+@keyframes aviso-descer { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes aviso-tempo { to { transform: scaleX(0); } }
+@keyframes aviso-sumir {
+  to { transform: translateY(-120%); opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; }
+}
+/* Quem pediu ao celular menos movimento não vê a descida, só o tempo */
+@media (prefers-reduced-motion: reduce) {
+  .aviso--temporario { animation: aviso-sumir .01s 5s forwards; }
+}
+
 /* avatar */
 .avatar { color: var(--preto); font-weight: 700; font-size: .9rem; }
 
