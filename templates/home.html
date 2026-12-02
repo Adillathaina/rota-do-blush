@@ -16,11 +16,11 @@ alt="Rota do Blush - Maquiagem Home Care">
 </header>
 <h1 class="titulo">Olá, pronta para brilhar hoje?</h1>
 <p class="subtitulo">Escolha sua make e a gente vai até você.</p>
-<form class="busca" action="/busca" role="search">
+<form class="busca" action="{{ url_for('paginas.busca') }}" role="search">
   
 {{ icone("busca", 20) }}
   
-<input type="search" name="q" placeholder="Buscar serviços de maquiagem"
+<input type="search" name="q" maxlength="60" placeholder="Buscar serviços de maquiagem"
          
 aria-label="Buscar serviços de maquiagem">
 </form>

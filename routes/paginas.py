@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from models import Agendamento, Categoria, Servico, db
 from regras import DIAS_DE_ANTECEDENCIA, agora, endereco_principal
 from routes.auth import cliente_logada, login_obrigatorio
-from routes.servicos import media_avaliacoes
+from routes.servicos import buscar, media_avaliacoes
 
 bp = Blueprint("paginas", __name__)
 
@@ -22,6 +22,15 @@ def listagem(categoria_id):
     categoria = db.get_or_404(Categoria, categoria_id)
     return render_template("listagem.html", titulo=categoria.nome,
                            servicos=categoria.servicos, aba="inicio")
+
+@bp.get("/busca")
+def busca():
+    texto = request.args.get("q", "").strip()[:60]
+    if not texto:
+        return redirect(url_for("paginas.home"))
+    return render_template("listagem.html", titulo=f"Resultados para “{texto}”",
+                           servicos=buscar(texto), busca=texto, aba="inicio")
+
 
 @bp.get("/servico/<int:servico_id>")
 def detalhes(servico_id):

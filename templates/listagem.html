@@ -12,12 +12,20 @@
     
 <p class="subtitulo">
       
-{{ servicos|length }} {{ "serviço disponível" if servicos|length == 1 else "serviços disponíveis" }}
+{% if busca %}{{ servicos|length }} {{ "serviço encontrado" if servicos|length == 1 else "serviços encontrados" }}
+{% else %}{{ servicos|length }} {{ "serviço disponível" if servicos|length == 1 else "serviços disponíveis" }}{% endif %}
     
 </p>
   
 </div>
 </header>
+{% if busca %}
+<form class="busca busca--resultado" action="{{ url_for('paginas.busca') }}" role="search">
+  {{ icone("busca", 20) }}
+  <input type="search" name="q" value="{{ busca }}" placeholder="Buscar serviços de maquiagem"
+         aria-label="Buscar serviços de maquiagem" maxlength="60">
+</form>
+{% endif %}
 <div class="lista">
   
 {% for servico in servicos %}
@@ -44,7 +52,7 @@ alt="Foto ilustrativa da {{ servico.nome }}">
   
 {% else %}
   
-<p class="vazio">Nenhum serviço encontrado.</p>
+<p class="vazio">Nenhum serviço encontrado.{% if busca %} Tente outro nome, como “glam” ou “noiva”.{% endif %}</p>
   
 {% endfor %}
 </div>

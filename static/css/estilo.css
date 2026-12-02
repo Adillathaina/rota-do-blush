@@ -255,3 +255,6 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 .perfil__topo .subtitulo { margin-top: 2px; overflow-wrap: anywhere; }
 .avatar--grande { flex-shrink: 0; width: 64px; height: 64px; font-size: 1.2rem; }
 .perfil__acoes { display: flex; flex-direction: column; gap: 12px; }
+
+/* Busca na tela de resultados */
+.busca--resultado { margin: 0 0 20px; }

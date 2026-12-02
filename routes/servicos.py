@@ -33,13 +33,17 @@ def servicos_da_categoria(categoria_id):
     return jsonify([servico_resumo(s) for s in categoria.servicos])
 
 
+def buscar(texto):
+    consulta = Servico.query.order_by(Servico.id)
+    if texto:
+        consulta = consulta.filter(Servico.nome.ilike(f"%{texto}%"))
+    return consulta.all()
+
+
 @bp.get("/servicos")
 def buscar_servicos():
-    busca = request.args.get("busca", "").strip()
-    consulta = Servico.query.order_by(Servico.id)
-    if busca:
-        consulta = consulta.filter(Servico.nome.ilike(f"%{busca}%"))
-    return jsonify([servico_resumo(s) for s in consulta.all()])
+    busca = request.args.get("busca", "").strip()[:60]
+    return jsonify([servico_resumo(s) for s in buscar(busca)])
 
 
 @bp.get("/servicos/<int:servico_id>")
