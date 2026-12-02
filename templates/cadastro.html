@@ -16,7 +16,9 @@
     </label>
     <label class="campo">
       <span>Telefone (WhatsApp)</span>
-      <input type="tel" name="telefone" value="{{ dados.get('telefone', '') }}" placeholder="(63) 99999-0000" autocomplete="tel" required>
+      <input type="tel" name="telefone" value="{{ dados.get('telefone', '') }}" placeholder="(63) 99999-0000" autocomplete="tel" inputmode="numeric" maxlength="15"
+             pattern="\(\d{2}\) \d{4,5}-\d{4}" title="DDD + número, com 10 ou 11 dígitos" required>
+      <small class="campo__ajuda">DDD + número, no máximo 11 dígitos.</small>
     </label>
     <label class="campo">
       <span>Email</span>
@@ -64,4 +66,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/cep.js') }}"></script>
+<script src="{{ url_for('static', filename='js/telefone.js') }}"></script>
 {% endblock %}

@@ -17,7 +17,8 @@
     <label class="campo"><span>Nome</span>
       <input type="text" name="nome" value="{{ cliente.nome }}" autocomplete="name" minlength="3" maxlength="100" required></label>
     <label class="campo"><span>Telefone (WhatsApp)</span>
-      <input type="tel" name="telefone" id="telefone" value="{{ cliente.telefone|telefone }}" autocomplete="tel" maxlength="15" required></label>
+      <input type="tel" name="telefone" id="telefone" value="{{ cliente.telefone|telefone }}" autocomplete="tel" inputmode="numeric" maxlength="15"
+        pattern="\(\d{2}\) \d{4,5}-\d{4}" title="DDD + número, com 10 ou 11 dígitos" required></label>
     <label class="campo"><span>Email</span>
       <input type="email" name="email" value="{{ cliente.email }}" autocomplete="email" maxlength="120" required></label>
     <p class="aviso aviso--erro" id="erro-dados" role="alert" hidden></p>
@@ -79,5 +80,6 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/cep.js') }}"></script>
+<script src="{{ url_for('static', filename='js/telefone.js') }}"></script>
 <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
 {% endblock %}

@@ -24,18 +24,7 @@ async function enviar(url, metodo, corpo) {
   return { ok: resposta.ok, dados: await resposta.json() };
 }
 
-// Máscara do telefone: (63) 99999-0000
-const campoTelefone = document.getElementById("telefone");
-campoTelefone.addEventListener("input", () => {
-  const d = campoTelefone.value.replace(/\D/g, "").slice(0, 11);
-  let texto = d;
-  if (d.length > 2) texto = `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length > 6) {
-    const meio = d.length === 11 ? 7 : 6;
-    texto = `(${d.slice(0, 2)}) ${d.slice(2, meio)}-${d.slice(meio)}`;
-  }
-  campoTelefone.value = texto;
-});
+// A máscara do telefone fica no telefone.js (a mesma do Cadastro)
 
 // Meus dados (PUT /api/perfil)
 const formDados = document.getElementById("form-dados");

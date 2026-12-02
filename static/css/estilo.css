@@ -7,6 +7,12 @@
   --cinza: #4A4A4A;
   --cinza-claro: #9A9A9A;
   --borda: #EEE6DC;
+  /* Cores com significado (signos da engenharia semiótica):
+     verde = deu certo, vermelho = erro ou ação perigosa */
+  --sucesso: #17592B;
+  --sucesso-fundo: #CDEBD3;
+  --erro: #9B1C1C;
+  --erro-fundo: #FDECEC;
   --raio: 16px;
   --altura-barra: 72px;
 }
@@ -137,7 +143,7 @@ a { color: inherit; text-decoration: none; }
 .campo input:focus { outline: 2px solid var(--preto); outline-offset: 1px; }
 
 .campo__ajuda { color: var(--cinza); font-size: .78rem; font-weight: 400; }
-.campo__ajuda--erro { color: #9B1C1C; }
+.campo__ajuda--erro { color: var(--erro); }
 .formulario__secao { margin: 10px 0 -4px; }
 .campos-lado { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 
@@ -149,9 +155,20 @@ a { color: inherit; text-decoration: none; }
 .botao:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Mensagens */
-.aviso { margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; font-size: .9rem; }
-.aviso--erro { background: #FDECEC; color: #9B1C1C; }
-.aviso--sucesso { background: var(--bege); color: var(--preto); }
+.aviso {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; font-size: .9rem;
+}
+/* O ícone repete o significado da cor (quem não enxerga cores também entende) */
+.aviso::before {
+  flex-shrink: 0; display: grid; place-items: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  color: var(--branco); font-size: .75rem; font-weight: 700;
+}
+.aviso--erro { background: var(--erro-fundo); color: var(--erro); }
+.aviso--erro::before { content: "!"; background: var(--erro); }
+.aviso--sucesso { background: var(--sucesso-fundo); color: var(--sucesso); }
+.aviso--sucesso::before { content: "✓"; background: var(--sucesso); }
 
 /* avatar */
 .avatar { color: var(--preto); font-weight: 700; font-size: .9rem; }
@@ -224,12 +241,12 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 .agenda__status { padding: 4px 12px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
 .agenda__status--confirmado { background: #FFE08A; color: #5C4300; }
 .agenda__status--remarcado { background: #CFE3FA; color: #164A7B; }
-.agenda__status--realizado { background: #CDEBD3; color: #17592B; }
+.agenda__status--realizado { background: var(--sucesso-fundo); color: var(--sucesso); }
 
 .agenda__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .botao--pequeno { padding: 12px; font-size: .9rem; }
-.botao--perigo { background: var(--branco); color: #9B1C1C; box-shadow: inset 0 0 0 2px #9B1C1C; }
-.botao--vermelho { background: #9B1C1C; color: var(--branco); }
+.botao--perigo { background: var(--branco); color: var(--erro); box-shadow: inset 0 0 0 2px var(--erro); }
+.botao--vermelho { background: var(--erro); color: var(--branco); }
 
 /* Janela de confirmação (dialog) */
 .dialogo { margin: auto; width: calc(100% - 40px); max-width: 390px; padding: 24px; border: 0; border-radius: var(--raio); }
@@ -246,8 +263,11 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--altura-barra) + 16px); transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 999px;
-  background: var(--preto); color: var(--branco); font-size: .9rem; text-align: center;
+  background: var(--sucesso); color: var(--branco); font-size: .9rem; text-align: center;
+  box-shadow: 0 4px 16px rgba(17, 17, 17, .2);
 }
+/* O toast só aparece quando algo deu certo, então leva o mesmo ✓ dos avisos de sucesso */
+.toast::before { content: "✓  "; font-weight: 700; }
 
 /* Perfil */
 .perfil__topo { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }

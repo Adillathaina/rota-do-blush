@@ -24,7 +24,7 @@
 <main class="conteudo">
 {% with mensagens = get_flashed_messages(with_categories=true) %}
   {% for categoria, mensagem in mensagens %}
-    <p class="aviso aviso--{{ categoria }}">{{ mensagem }}</p>
+    <p class="aviso aviso--{{ categoria }}" role="{{ 'alert' if categoria == 'erro' else 'status' }}">{{ mensagem }}</p>
   {% endfor %}
 {% endwith %}
       
