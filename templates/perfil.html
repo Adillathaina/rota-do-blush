@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "icones.html" import icone %}
+{% block titulo %}Perfil{% endblock %}
+
+{% block conteudo %}
+<header class="perfil__topo">
+  <span class="avatar avatar--grande">{{ cliente.iniciais }}</span>
+  <div>
+    <h1 class="titulo" id="perfil-nome">{{ cliente.nome }}</h1>
+    <p class="subtitulo">{{ cliente.email }}</p>
+  </div>
+</header>
+
+<section class="bloco">
+  <h2 class="secao__titulo">Meus dados</h2>
+  <form class="formulario" id="form-dados" novalidate>
+    <label class="campo"><span>Nome</span>
+      <input type="text" name="nome" value="{{ cliente.nome }}" autocomplete="name" minlength="3" maxlength="100" required></label>
+    <label class="campo"><span>Telefone (WhatsApp)</span>
+      <input type="tel" name="telefone" id="telefone" value="{{ cliente.telefone|telefone }}" autocomplete="tel" maxlength="15" required></label>
+    <label class="campo"><span>Email</span>
+      <input type="email" name="email" value="{{ cliente.email }}" autocomplete="email" maxlength="120" required></label>
+    <p class="aviso aviso--erro" id="erro-dados" role="alert" hidden></p>
+    <button class="botao" type="submit">Salvar dados</button>
+  </form>
+</section>
+
+<section class="bloco">
+  <h2 class="secao__titulo">Endereço do atendimento</h2>
+  <div class="endereco">
+    {{ icone("pino") }}
+    <span id="endereco-texto">
+      {% if endereco %}{{ endereco.rua }}, {{ endereco.numero }} · {{ endereco.bairro }}, {{ endereco.cidade }}
+      {% else %}Nenhum endereço cadastrado{% endif %}
+    </span>
+    <button type="button" id="editar-endereco" class="endereco__editar">Editar</button>
+  </div>
+  <form class="formulario" id="form-endereco" hidden>
+    <label class="campo"><span>CEP</span>
+      <input type="text" name="cep" id="cep" value="{{ (endereco.cep or '') if endereco else '' }}" placeholder="77800-000"
+             inputmode="numeric" maxlength="9" autocomplete="postal-code" required>
+      <small class="campo__ajuda" id="cep-status" aria-live="polite">Atendemos Araguaína e região (TO).</small>
+    </label>
+    <label class="campo"><span>Rua</span>
+      <input type="text" name="rua" id="rua" value="{{ endereco.rua if endereco else '' }}" maxlength="150" required></label>
+    <div class="campos-lado">
+      <label class="campo"><span>Número</span>
+        <input type="text" name="numero" id="numero" value="{{ endereco.numero if endereco else '' }}" maxlength="10" required></label>
+      <label class="campo"><span>Bairro</span>
+        <input type="text" name="bairro" id="bairro" value="{{ endereco.bairro if endereco else '' }}" maxlength="100" required></label>
+    </div>
+    <label class="campo"><span>Cidade</span>
+      <input type="text" name="cidade" id="cidade" value="{{ endereco.cidade if endereco else '' }}" maxlength="100" required></label>
+    <p class="aviso aviso--erro" id="erro-endereco" role="alert" hidden></p>
+    <button class="botao" type="submit">Salvar endereço</button>
+    <button class="botao botao--nude" type="button" id="cancelar-endereco">Cancelar</button>
+  </form>
+</section>
+
+<section class="bloco perfil__acoes">
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <button class="botao botao--nude" type="submit">Sair</button>
+  </form>
+  <button type="button" class="botao botao--perigo" id="excluir-conta">Excluir minha conta</button>
+</section>
+
+<dialog class="dialogo" id="dialogo-excluir" aria-labelledby="excluir-titulo">
+  <h2 class="secao__titulo" id="excluir-titulo">Excluir sua conta?</h2>
+  <p>Seus dados, endereços e agendamentos serão apagados para sempre, como prevê a LGPD.</p>
+  <p class="subtitulo">Essa ação não pode ser desfeita.</p>
+  <p class="aviso aviso--erro" id="erro-excluir" role="alert" hidden></p>
+  <div class="dialogo__botoes">
+    <button type="button" class="botao botao--nude" id="excluir-voltar">Voltar</button>
+    <button type="button" class="botao botao--vermelho" id="excluir-confirmar">Sim, excluir</button>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cep.js') }}"></script>
+<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+{% endblock %}

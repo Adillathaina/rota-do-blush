@@ -9,7 +9,7 @@
 alt="Rota do Blush - Maquiagem Home Care">
   
 {% if cliente %}
-<span class="avatar" title="{{ cliente.nome }}">{{ cliente.iniciais }}</span>
+<a class="avatar" href="{{ url_for('paginas.perfil') }}" title="Meu perfil">{{ cliente.iniciais }}</a>
 {% else %}
 <a class="topo__entrar" href="{{ url_for('auth.login') }}">Entrar</a>
 {% endif %}

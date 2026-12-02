@@ -68,6 +68,15 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
          "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
 
+@bp.app_template_filter("telefone")
+def formatar_telefone(numero):
+    if len(numero) == 11:
+        return f"({numero[:2]}) {numero[2:7]}-{numero[7:]}"
+    if len(numero) == 10:
+        return f"({numero[:2]}) {numero[2:6]}-{numero[6:]}"
+    return numero
+
+
 @bp.app_template_filter("data_extenso")
 def data_extenso(dia):
     return f"{DIAS[dia.weekday()]}, {dia.day} de {MESES[dia.month - 1]}"
@@ -95,6 +104,13 @@ def confirmacao(agendamento_id):
     return render_template("confirmacao.html", ag=ag, local=local, whatsapp=whatsapp, mapa=mapa,
                            pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão",
                            remarcado=request.args.get("remarcado") == "1")
+
+
+@bp.get("/perfil")
+@login_obrigatorio
+def perfil():
+    endereco = endereco_principal(cliente_logada().id)
+    return render_template("perfil.html", endereco=endereco, aba="perfil")
 
 
 @bp.get("/meus-agendamentos")

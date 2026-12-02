@@ -56,8 +56,8 @@ href="{{ url_for('paginas.meus_agendamentos') }}">
       
 <a class="barra__item {% if aba == 'perfil' %}barra__item--ativo{% endif %}"
          
-href="#">
-        
+href="{{ url_for('paginas.perfil') }}">
+
 {{ icone("usuario") }}
         
 <span>Perfil</span>

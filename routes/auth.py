@@ -32,6 +32,23 @@ def login_obrigatorio(funcao):
         return funcao(*args, **kwargs)
     return protegida
 
+def validar_dados(dados, cliente_id=None):
+    nome = str(dados.get("nome") or "").strip()
+    telefone = re.sub(r"\D", "", str(dados.get("telefone") or ""))
+    email = str(dados.get("email") or "").strip().lower()
+
+    erros = []
+    if len(nome) < 3 or len(nome) > 100:
+        erros.append("Informe seu nome (pelo menos 3 letras).")
+    if len(telefone) not in (10, 11):
+        erros.append("Informe o telefone com DDD.")
+    if not EMAIL_VALIDO.match(email) or len(email) > 120:
+        erros.append("Informe um email válido.")
+    elif Cliente.query.filter(Cliente.email == email, Cliente.id != cliente_id).first():
+        erros.append("Este email já está cadastrado.")
+    return {"nome": nome, "telefone": telefone, "email": email}, erros
+
+
 def destino_seguro(proxima):
     if proxima and proxima.startswith("/") and not proxima.startswith("//") and "\\" not in proxima:
         return proxima
@@ -44,31 +61,20 @@ def cadastro():
         return render_template("cadastro.html", dados={}, proxima=proxima)
 
     dados = request.form
-    nome = dados.get("nome", "").strip()
-    telefone = re.sub(r"\D", "", dados.get("telefone", ""))
-    email = dados.get("email", "").strip().lower()
+    pessoais, erros = validar_dados(dados)
     senha = dados.get("senha", "")
     endereco, erros_endereco = ler_endereco(dados)
 
-    erros = []
-    if len(nome) < 3:
-        erros.append("Informe seu nome (pelo menos 3 letras).")
-    if len(telefone) not in (10, 11):
-        erros.append("Informe o telefone com DDD.")
-    if not EMAIL_VALIDO.match(email):
-        erros.append("Informe um email válido.")
     if len(senha) < 6:
         erros.append("A senha precisa ter pelo menos 6 caracteres.")
     erros += erros_endereco
-    if not erros and Cliente.query.filter_by(email=email).first():
-        erros.append("Este email já está cadastrado.")
 
     if erros:
         for erro in erros:
             flash(erro, "erro")
         return render_template("cadastro.html", dados=dados, proxima=proxima), 400
 
-    cliente = Cliente(nome=nome, telefone=telefone, email=email)
+    cliente = Cliente(**pessoais)
     cliente.definir_senha(senha)
     cliente.enderecos.append(Endereco(**endereco))
     db.session.add(cliente)
