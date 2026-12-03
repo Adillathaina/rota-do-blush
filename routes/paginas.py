@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for, send_from_directory
 
 from models import Agendamento, Categoria, Servico, db
 from regras import DIAS_DE_ANTECEDENCIA, agora, endereco_principal
@@ -145,3 +145,21 @@ def meus_agendamentos():
     anteriores = [ag for ag in reversed(lista) if ag not in proximos]
     return render_template("meus_agendamentos.html", aba="agendamentos",
                            proximos=proximos, anteriores=anteriores)
+
+@bp.get("/offline")
+def offline():
+    return render_template("offline.html")
+
+
+@bp.get("/manifest.json")
+def manifest():
+    return send_from_directory("static", "manifest.json",
+                               mimetype="application/manifest+json")
+
+
+@bp.get("/service-worker.js")
+def service_worker():
+    resposta = send_from_directory("static/js", "service-worker.js",
+                                   mimetype="application/javascript")
+    resposta.headers["Cache-Control"] = "no-cache"
+    return resposta

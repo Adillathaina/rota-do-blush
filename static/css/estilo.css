@@ -450,3 +450,7 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
   25%, 70% { box-shadow: 0 0 0 3px var(--dourado); }
   100% { box-shadow: 0 0 0 3px rgba(184, 146, 74, 0); }
 }
+
+/* Página offline (PWA, Passo 6 da Etapa 3) */
+.offline { display: flex; flex-direction: column; gap: 12px; min-height: 80vh; justify-content: center; text-align: center; }
+.offline .botao { margin-top: 12px; }

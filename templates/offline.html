@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Sem internet{% endblock %}
+{% block barra %}{% endblock %}
+
+{% block conteudo %}
+<div class="offline">
+  <img class="acesso__logo" src="{{ url_for('static', filename='img/logo.png') }}"
+       alt="Rota do Blush – Maquiagem Home Care">
+  <h1 class="titulo">Você está sem internet</h1>
+  <p class="subtitulo">Não conseguimos carregar esta página agora. Confira o Wi-Fi ou os dados móveis e tente de novo.</p>
+  <p class="subtitulo">Seus agendamentos continuam guardados.</p>
+  <a class="botao" href="">Tentar de novo</a>
+</div>
+{% endblock %}
