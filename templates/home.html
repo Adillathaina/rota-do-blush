@@ -2,6 +2,10 @@
 {% from "icones.html" import icone %}
 {% block titulo %}Início{% endblock %}
 {% block conteudo %}
+<div class="abertura" id="abertura" hidden aria-hidden="true">
+  <img class="abertura__logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+</div>
+<script src="{{ url_for('static', filename='js/abertura.js') }}"></script>
 <header class="topo">
   
 <img class="topo__logo" src="{{ url_for('static', filename='img/logo.png') }}"
