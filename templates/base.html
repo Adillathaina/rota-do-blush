@@ -79,6 +79,12 @@ href="{{ url_for('paginas.perfil') }}">
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/service-worker.js");
   }
+  // Se a página veio da memória do navegador (botão Voltar), recarrega pelo servidor
+  window.addEventListener("pageshow", function (evento) {
+    if (evento.persisted) {
+      window.location.reload();
+    }
+  });
 </script>
 {% block scripts %}{% endblock %}</body>
 </html>

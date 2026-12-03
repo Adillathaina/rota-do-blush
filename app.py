@@ -54,6 +54,13 @@ def create_app(config=None):
     app.json.ensure_ascii = False
     app.json.sort_keys = False
 
+    @app.after_request
+    def nao_guardar_paginas(resposta):
+        # Páginas não ficam guardadas no navegador: depois de "Sair", o Voltar pede de novo ao servidor
+        if resposta.mimetype == "text/html":
+            resposta.headers["Cache-Control"] = "no-store"
+        return resposta
+
 
     
 
