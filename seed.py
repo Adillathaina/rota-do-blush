@@ -1,7 +1,10 @@
+import os
 import sys
+from datetime import time, timedelta
 
 from models import (Avaliacao, Agendamento, Categoria, Cliente, Endereco,
                     ItemServico, Maquiadora, Servico, db)
+from regras import agora, maquiadora_livre
 
 CATEGORIAS = [
     ("Maquiagem Social", "brilho"),
@@ -124,7 +127,44 @@ def popular():
     db.session.commit()
     print("Banco populado com sucesso!")
 
+EMAIL_TESTE = "teste@rotadoblush.com"
 
+# (dias a partir de hoje, horário, serviço, pagamento)
+AGENDAMENTOS_TESTE = [
+    (2, "14:00", "Make Glam", "Pix"),
+    (9, "09:30", "Make Festa", "Cartao"),
+    (-5, "17:00", "Make Natural", "Pix"),  # já passou: aparece como "Realizado"
+]
+
+
+def criar_conta_teste():
+    senha = os.environ.get("SENHA_TESTE")
+    if not senha:
+        print("Defina SENHA_TESTE no .env para criar a conta de teste.")
+        return
+    if Cliente.query.filter_by(email=EMAIL_TESTE).first():
+        print("A conta de teste já existe.")
+        return
+
+    cliente = Cliente(nome="Cliente Teste", telefone="63999990020", email=EMAIL_TESTE)
+    cliente.definir_senha(senha)
+    endereco = Endereco(rua="Rua das Palmeiras", numero="123", bairro="Setor Central",
+                        cidade="Araguaína", cep="77800000")
+    cliente.enderecos.append(endereco)
+    db.session.add(cliente)
+
+    hoje = agora().date()
+    for dias, texto, nome_servico, pagamento in AGENDAMENTOS_TESTE:
+        dia = hoje + timedelta(days=dias)
+        horario = time.fromisoformat(texto)
+        db.session.add(Agendamento(
+            cliente=cliente, endereco=endereco,
+            servico=Servico.query.filter_by(nome=nome_servico).first(),
+            maquiadora=maquiadora_livre(dia, horario),
+            data=dia, horario=horario, forma_pagamento=pagamento))
+
+    db.session.commit()
+    print("Conta de teste criada com 3 agendamentos.")
 if __name__ == "__main__":
     from app import app
 
@@ -132,3 +172,4 @@ if __name__ == "__main__":
         if "--reset" in sys.argv:
             limpar()
         popular()
+        criar_conta_teste()
