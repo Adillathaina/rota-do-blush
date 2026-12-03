@@ -458,7 +458,8 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 /* ===== Abertura do app instalado (logo vira cabeçalho) ===== */
 .abertura[hidden] { display: none; }
 .abertura { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--branco); transition: background-color .4s ease-in .3s; }
-.abertura__logo { width: 62%; max-width: 240px; animation: abertura-pulsa 1s ease-out both; }
+.abertura__logo { width: 62%; max-width: 240px; opacity: 0; }
+.abertura--pronta .abertura__logo { opacity: 1; }
 .abertura--voando { background-color: transparent; }
 .abertura--voando .abertura__logo { animation: none; transform: translate(var(--dx), var(--dy)) scale(var(--escala)); transition: transform .7s cubic-bezier(.6, 0, .2, 1); }
 .abrindo .topo__logo { opacity: 0; }
@@ -468,5 +469,4 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
 .chegou .conteudo > :nth-child(n+6) { animation-delay: .16s; }
 .chegou .conteudo > :nth-child(n+8) { animation-delay: .24s; }
 .chegou .topo { animation: none; }
-@keyframes abertura-pulsa { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes abertura-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
