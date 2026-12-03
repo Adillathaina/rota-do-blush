@@ -9,12 +9,19 @@
 alt="Rota do Blush - Maquiagem Home Care">
   
 {% if cliente %}
-<a class="avatar" href="{{ url_for('paginas.perfil') }}" title="Meu perfil">{{ cliente.iniciais }}</a>
+<a class="avatar{% if boas_vindas %} avatar--chegando{% endif %}" href="{{ url_for('paginas.perfil') }}" title="Meu perfil">{{ cliente.iniciais }}</a>
 {% else %}
 <a class="topo__entrar" href="{{ url_for('auth.login') }}">Entrar</a>
 {% endif %}
 </header>
+{% if cliente %}
+{% set primeiro_nome = cliente.nome.split()[0] %}
+<h1 class="titulo{% if boas_vindas %} titulo--digitando{% endif %}">
+  {%- if boas_vindas %}Olá, {{ primeiro_nome }}! Que bom te ver.{% else %}Olá, {{ primeiro_nome }}! Pronta para brilhar hoje?{% endif -%}
+</h1>
+{% else %}
 <h1 class="titulo">Olá, pronta para brilhar hoje?</h1>
+{% endif %}
 <p class="subtitulo">Escolha sua make e a gente vai até você.</p>
 <form class="busca" action="{{ url_for('paginas.busca') }}" role="search">
   
@@ -26,6 +33,12 @@ aria-label="Buscar serviços de maquiagem" autocomplete="off"
          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes">
   <ul class="sugestoes" id="sugestoes" role="listbox" aria-label="Sugestões de serviços" hidden></ul>
 </form>
+{% if proximo %}
+<a class="proximo{% if boas_vindas %} proximo--entrando{% endif %}" href="{{ url_for('paginas.meus_agendamentos') }}">
+  <span class="proximo__data"><small>{{ (proximo.data|data_extenso).split(',')[0] }}</small><strong>{{ proximo.data.day }}</strong></span>
+  <span class="proximo__texto"><small>Seu próximo horário</small><strong>{{ proximo.servico.nome }} · {{ proximo.horario.strftime('%H:%M') }}</strong></span>
+</a>
+{% endif %}
 <h2 class="secao__titulo">Categorias</h2>
 <div class="categorias">
   
@@ -50,4 +63,5 @@ aria-label="Buscar serviços de maquiagem" autocomplete="off"
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/busca.js') }}"></script>
+{% if boas_vindas %}<script src="{{ url_for('static', filename='js/boas_vindas.js') }}"></script>{% endif %}
 {% endblock %}

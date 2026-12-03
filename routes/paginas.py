@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 
 from models import Agendamento, Categoria, Servico, db
 from regras import DIAS_DE_ANTECEDENCIA, agora, endereco_principal
@@ -14,7 +14,18 @@ bp = Blueprint("paginas", __name__)
 @bp.get("/")
 def home():
     categorias = Categoria.query.order_by(Categoria.id).all()
-    return render_template("home.html", categorias=categorias, aba="inicio")
+    cliente = cliente_logada()
+    proximo = None
+    if cliente:
+        momento = agora()
+        futuros = (Agendamento.query
+                   .filter(Agendamento.cliente_id == cliente.id, Agendamento.data >= momento.date())
+                   .order_by(Agendamento.data, Agendamento.horario).all())
+        proximo = next((ag for ag in futuros if datetime.combine(ag.data, ag.horario) > momento), None)
+    # pop: lê e apaga, para a animação rodar só logo depois do login
+    boas_vindas = session.pop("boas_vindas", False) and cliente is not None
+    return render_template("home.html", categorias=categorias, aba="inicio",
+                           proximo=proximo, boas_vindas=boas_vindas)
 
 
 @bp.get("/categoria/<int:categoria_id>")

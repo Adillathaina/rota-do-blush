@@ -102,7 +102,11 @@ def login():
 
     session.clear()
     session["cliente_id"] = cliente.id
-    return redirect(destino_seguro(proxima))
+    destino = destino_seguro(proxima)
+    if destino == url_for("paginas.home"):
+        # A Home mostra a saudação personalizada uma única vez (ver home() em paginas.py)
+        session["boas_vindas"] = True
+    return redirect(destino)
 
 
 @bp.post("/logout")
