@@ -163,3 +163,10 @@ def service_worker():
                                    mimetype="application/javascript")
     resposta.headers["Cache-Control"] = "no-cache"
     return resposta
+
+
+@bp.get("/saude")
+def saude():
+    # Rota leve para o "despertador" (cron-job.org) manter o Render acordado.
+    # Não consulta o banco, para o Neon não gastar horas à toa.
+    return "ok", 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"}
