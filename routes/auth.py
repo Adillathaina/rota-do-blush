@@ -67,6 +67,8 @@ def cadastro():
 
     if len(senha) < 6:
         erros.append("A senha precisa ter pelo menos 6 caracteres.")
+    if dados.get("aceite") != "sim":
+        erros.append("Para criar a conta, aceite a Política de Privacidade.")
     erros += erros_endereco
 
     if erros:

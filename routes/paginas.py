@@ -125,7 +125,9 @@ def confirmacao(agendamento_id):
                            pagamento="Pix" if ag.forma_pagamento == "Pix" else "Cartão",
                            remarcado=request.args.get("remarcado") == "1")
 
-
+@bp.get("/privacidade")
+def privacidade():
+    return render_template("privacidade.html")
 @bp.get("/perfil")
 @login_obrigatorio
 def perfil():

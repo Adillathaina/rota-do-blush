@@ -57,6 +57,10 @@
       <input type="text" name="cidade" id="cidade" value="{{ dados.get('cidade', '') }}"
              autocomplete="address-level2" required>
     </label>
+    <label class="aceite">
+      <input type="checkbox" name="aceite" value="sim"{% if dados.get('aceite') %} checked{% endif %} required>
+      <span>Li e aceito a <a href="{{ url_for('paginas.privacidade') }}" target="_blank">Política de Privacidade</a>.</span>
+    </label>
     <button class="botao" type="submit">Criar conta</button>
   </form>
 

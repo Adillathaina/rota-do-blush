@@ -34,7 +34,7 @@ aria-label="Buscar serviços de maquiagem" autocomplete="off"
   <ul class="sugestoes" id="sugestoes" role="listbox" aria-label="Sugestões de serviços" hidden></ul>
 </form>
 {% if proximo %}
-<a class="proximo{% if boas_vindas %} proximo--entrando{% endif %}" href="{{ url_for('paginas.meus_agendamentos') }}">
+<a class="proximo{% if boas_vindas %} proximo--entrando{% endif %}" href="{{ url_for('paginas.meus_agendamentos', _anchor='agendamento-%d' % proximo.id) }}">
   <span class="proximo__data"><small>{{ (proximo.data|data_extenso).split(',')[0] }}</small><strong>{{ proximo.data.day }}</strong></span>
   <span class="proximo__texto"><small>Seu próximo horário</small><strong>{{ proximo.servico.nome }} · {{ proximo.horario.strftime('%H:%M') }}</strong></span>
 </a>

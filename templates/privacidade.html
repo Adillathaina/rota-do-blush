@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "icones.html" import icone %}
+{% block titulo %}Política de Privacidade{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+  <a class="voltar" aria-label="Voltar"
+     href="{{ url_for('paginas.perfil') if cliente else url_for('auth.cadastro') }}">{{ icone("voltar") }}</a>
+  <div>
+    <h1 class="titulo">Política de Privacidade</h1>
+    <p class="subtitulo">Atualizada em 02/12/2026</p>
+  </div>
+</header>
+
+<div class="politica">
+  <p>A Rota do Blush leva maquiagem até a sua casa em Araguaína e região (TO). Para isso precisamos de alguns dados seus. Aqui explicamos quais são, para que servem e como você controla tudo, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
+
+  <h2 class="secao__titulo">1. Quais dados guardamos</h2>
+  <ul>
+    <li><strong>Conta:</strong> nome, telefone (WhatsApp), email e senha. A senha fica guardada só como <em>hash</em>, um código que não pode ser desfeito: nem a equipe consegue ler a sua senha.</li>
+    <li><strong>Endereço do atendimento:</strong> CEP, rua, número, bairro e cidade.</li>
+    <li><strong>Agendamentos:</strong> serviço, data, horário, forma de pagamento escolhida (Pix ou Cartão) e situação.</li>
+  </ul>
+  <p>Não guardamos dados de cartão e não fazemos cobranças pelo aplicativo.</p>
+
+  <h2 class="secao__titulo">2. Para que usamos</h2>
+  <ul>
+    <li>Criar e proteger a sua conta.</li>
+    <li>Agendar, remarcar e cancelar atendimentos.</li>
+    <li>Levar a maquiadora ao endereço certo e falar com você pelo WhatsApp.</li>
+  </ul>
+  <p>Não usamos os seus dados para propaganda e não vendemos nada a ninguém.</p>
+
+  <h2 class="secao__titulo">3. Com quem compartilhamos</h2>
+  <ul>
+    <li><strong>A maquiadora</strong> do seu atendimento vê o seu nome, telefone e endereço.</li>
+    <li><strong>ViaCEP:</strong> no cadastro, o CEP digitado é consultado para preencher rua, bairro e cidade.</li>
+    <li><strong>Google Maps:</strong> a tela de confirmação mostra o mapa do endereço do atendimento.</li>
+    <li><strong>WhatsApp:</strong> a confirmação abre o WhatsApp com a mensagem pronta; quem envia é você.</li>
+    <li><strong>Hospedagem:</strong> o sistema fica no Render e o banco de dados no Neon, sempre com conexão segura (HTTPS).</li>
+  </ul>
+
+  <h2 class="secao__titulo">4. Cookies</h2>
+  <p>Usamos só um cookie de sessão, necessário para manter você conectada. Ele é assinado, não pode ser lido por scripts da página e é apagado quando você toca em "Sair".</p>
+
+  <h2 class="secao__titulo">5. Seus direitos</h2>
+  <ul>
+    <li><strong>Ver e corrigir</strong> seus dados e seu endereço a qualquer momento, na tela Perfil.</li>
+    <li><strong>Excluir a conta</strong> no botão "Excluir minha conta" do Perfil. A conta, os endereços, os agendamentos e as avaliações são apagados de verdade do banco.</li>
+    <li><strong>Tirar dúvidas</strong> pelo WhatsApp (63) 99999-0000.</li>
+  </ul>
+
+  <h2 class="secao__titulo">6. Por quanto tempo</h2>
+  <p>Os dados ficam guardados enquanto a sua conta existir. Quando você exclui a conta, eles são apagados na hora.</p>
+
+  <p class="legenda">Rota do Blush é uma empresa fictícia, criada para o trabalho de IHC (Interação Humano-Computador) do curso de TADS do IFTO, Campus Araguaína.</p>
+</div>
+{% endblock %}

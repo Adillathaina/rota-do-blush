@@ -430,3 +430,23 @@ dl.resumo > div { display: flex; justify-content: space-between; gap: 16px; }
   .avatar--chegando::after { display: none; }
   .proximo--entrando { animation: aviso-aparecer .25s ease-out; }
 }
+
+/* Política de Privacidade (Passo 5 da Etapa 3) */
+.politica { display: flex; flex-direction: column; gap: 12px; color: var(--cinza); font-size: .92rem; line-height: 1.55; }
+.politica .secao__titulo { margin: 12px 0 0; color: var(--preto); }
+.politica ul { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; }
+.politica strong { color: var(--preto); }
+.aceite { display: flex; align-items: flex-start; gap: 10px; color: var(--cinza); font-size: .85rem; cursor: pointer; }
+.aceite input { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--preto); }
+.aceite a, .link-politica { color: var(--preto); font-weight: 700; text-decoration: underline; }
+.link-politica { display: block; padding: 8px 0; text-align: center; font-size: .9rem; }
+
+/* Destaque do agendamento aberto pelo cartão "Seu próximo horário" da Home
+   (:target = o elemento cujo id está depois do # no endereço) */
+.resumo { scroll-margin-top: 24px; }
+.resumo:target { animation: destaque-alvo 2.4s ease-out both; }
+@keyframes destaque-alvo {
+  0%, 15% { box-shadow: 0 0 0 0 rgba(184, 146, 74, 0); }
+  25%, 70% { box-shadow: 0 0 0 3px var(--dourado); }
+  100% { box-shadow: 0 0 0 3px rgba(184, 146, 74, 0); }
+}
