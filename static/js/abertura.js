@@ -21,6 +21,7 @@ if (abertura && instalado && !reduzirMovimento && !jaViu()) {
 
   // tira a abertura da frente e deixa a tela inicial subir
   function encerrar() {
+    if (abertura.hidden) return; // já encerrou
     document.documentElement.classList.replace("abrindo", "chegou");
     abertura.hidden = true;
   }
@@ -34,9 +35,15 @@ if (abertura && instalado && !reduzirMovimento && !jaViu()) {
     }
     const de = logo.getBoundingClientRect();
     const para = alvo.getBoundingClientRect();
+    const escala = para.width / de.width;
+    // a altura vem da proporção do próprio logo: funciona mesmo se o logo do cabeçalho ainda não carregou
+    const alturaFinal = de.height * escala;
     logo.style.setProperty("--dx", (para.left + para.width / 2) - (de.left + de.width / 2) + "px");
-    logo.style.setProperty("--dy", (para.top + para.height / 2) - (de.top + de.height / 2) + "px");
-    logo.style.setProperty("--escala", para.width / de.width);
+    logo.style.setProperty("--dy", (para.top + alturaFinal / 2) - (de.top + de.height / 2) + "px");
+    logo.style.setProperty("--escala", escala);
+    // encerra quando o voo realmente termina (e não por um tempo fixo, que no celular pode atrasar)
+    logo.addEventListener("transitionend", encerrar, { once: true });
+    setTimeout(encerrar, 1500); // garantia, se o evento não chegar
     abertura.classList.add("abertura--voando");
   }
 
@@ -53,7 +60,6 @@ if (abertura && instalado && !reduzirMovimento && !jaViu()) {
         return;
       }
       abertura.classList.add("abertura--pronta");
-      setTimeout(voar, 450);      // logo parado no centro por um instante
-      setTimeout(encerrar, 1200); // 450 ms + 700 ms de voo + folga
+      setTimeout(voar, 450); // logo parado no centro por um instante
     });
 }
